@@ -1,0 +1,17 @@
+ROOT=$(git rev-parse --show-toplevel)
+DENIED_FILES=$(git diff --cached --name-only | grep -oE "^($(cat $ROOT/.deniedfiles))$")
+
+function reset {
+  sh scripts/fvm.sh bump apply
+  git add pubspec.yaml
+}
+
+if [[ $DENIED_FILES != "" ]]; then
+  echo "Not-allowed files present. Remove them before continue:"
+  echo "$DENIED_FILES"
+  git checkout HEAD -- $(echo $DENIED_FILES | tr '\n' ' ')
+  reset
+  exit 1
+fi
+
+reset

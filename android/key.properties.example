@@ -1,0 +1,4 @@
+storePassword=The JKS store password
+keyPassword=The key password
+keyAlias=The alias for your key
+storeFile=Where to look for your keystore file

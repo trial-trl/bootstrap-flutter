@@ -1,0 +1,34 @@
+# -----------------------------------------------------
+# Config used throughout Fastlane must be defined here 
+# and all values must be set from environment variables
+# -----------------------------------------------------
+
+
+# firebase_app_id ENV["FIREBASE_APP_ID"]
+# firebase_groups ENV["FIREBASE_GROUPS"]
+
+for_platform :android do
+    json_key_file ENV["JSON_KEY_FILE"] || "android/play-store-credentials.json" # Path to the json secret file - Follow https://docs.fastlane.tools/actions/supply/#setup to get one
+    package_name ENV["PACKAGE_NAME"]
+end
+
+for_platform :ios do
+    # apple_id ENV["APPLE_ID"] # The bundle identifier of your app
+    # app_identifier ENV["APP_IDENTIFIER"]  # Your Apple email address
+
+    # apple_dev_portal_id ENV["TEAM_NAME"]  # Apple Developer Account
+    # itunes_connect_id ENV["ITC_ID"]   # App Store Connect Account
+
+    # You can uncomment the lines below and add your own
+    # team selection in case you're in multiple teams
+    # team_name ENV["TEAM_NAME"]
+    # team_id ENV["TEAM_ID"]
+
+    # To select a team for App Store Connect use
+    # itc_team_id ENV["ITC_TEAM_ID"]
+    # itc_team_name ENV["ITC_TEAM_NAME"]
+
+    # app_store_key_id ENV["APP_STORE_CONNECT_API_KEY_KEY_ID"]
+    # app_store_issuer_id ENV["APP_STORE_CONNECT_API_KEY_ISSUER_ID"]
+    # app_store_key_filepath ENV["APP_STORE_CONNECT_API_KEY_KEY"]
+end

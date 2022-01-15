@@ -1,0 +1,22 @@
+# EXAMPLE USAGE
+# Refer for explanation to following link:
+# https://github.com/evilmartians/lefthook/blob/master/docs/full_guide.md
+pre-commit:
+  parallel: true
+  scripts:
+    "has_denied_files":
+      runner: bash
+  commands:
+    format:
+      glob: "*.dart"
+      run: flutter format {staged_files}
+    test:
+      run: sh scripts/test-by-tags.sh
+pre-push:
+  commands:
+    analyze:
+      run: flutter analyze
+commit-msg:
+  scripts:
+    "commit_checker":
+      runner: bash
