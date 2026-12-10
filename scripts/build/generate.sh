@@ -1,6 +1,7 @@
 #!/bin/sh
 # Regenerates everything out of git: the packages, the client of the API
-# (when api/openapi.yaml exists) and the build_runner output of the app.
+# (when api/spec/api.json or .yaml exists) and the build_runner output of
+# the app.
 # Run it after a checkout, a rebase or a change to an entity, mapper or
 # translation.
 #   sh scripts/build/generate.sh
@@ -10,7 +11,7 @@ cd "$(dirname "$0")/../.."
 
 flutter="sh scripts/utils/flutter.sh"
 
-if [ -f scripts/build/api.sh ] && [ -f api/openapi.yaml ]; then
+if ls api/spec/api.json api/spec/api.yaml api/spec/api.yml > /dev/null 2>&1; then
     sh scripts/build/api.sh
 fi
 

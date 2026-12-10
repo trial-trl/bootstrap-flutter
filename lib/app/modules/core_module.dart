@@ -1,8 +1,11 @@
+import 'package:dio/dio.dart';
 import 'package:drift/drift.dart';
 import 'package:flutter_modular/flutter_modular.dart';
 
+import '../../shared/env.dart';
 import '../database/connection.dart';
 import '../database/database.dart';
+import '../shared/http/http_client.dart';
 
 /// The dependencies shared by every feature (database, HTTP client,
 /// session...): a module without a path, owned by the root and never
@@ -14,7 +17,9 @@ Module createCoreModule({
 }) {
   return createModule(
     register: (c) {
-      c.addSingleton<AppDatabase>(() => AppDatabase(openDatabase()));
+      c
+        ..addSingleton<AppDatabase>(() => AppDatabase(openDatabase()))
+        ..addLazySingleton<Dio>(() => createHttpClient(baseUrl: Env.apiUrl));
     },
   );
 }

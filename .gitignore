@@ -58,6 +58,7 @@ node_modules/
 *.g.dart
 *.mapper.dart
 api/generated/
+.api-generated/
 
 # Environment and secrets: only the examples are versioned
 .env
