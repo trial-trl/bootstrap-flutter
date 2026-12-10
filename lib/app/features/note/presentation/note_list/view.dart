@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_modular/flutter_modular.dart';
 
+import '../../../../../i18n/i18n.dart';
 import 'controller.dart';
 
 class NoteListView extends StatefulWidget {
@@ -26,9 +27,11 @@ class _NoteListViewState extends State<NoteListView> {
   @override
   Widget build(BuildContext context) {
     final controller = context.watch<NoteListController>();
+    final i18n = I18n.of(context);
+    final labels = i18n.note.list;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Notes')),
+      appBar: AppBar(title: Text(i18n.note.title)),
       body: Column(
         children: [
           Padding(
@@ -36,10 +39,11 @@ class _NoteListViewState extends State<NoteListView> {
             child: TextField(
               controller: _text,
               decoration: InputDecoration(
-                labelText: 'New note',
-                errorText: controller.emptyText ? 'Write something' : null,
+                labelText: labels.newNote,
+                helperText: labels.count(controller.notes.length),
+                errorText: controller.emptyText ? labels.emptyText : null,
                 suffixIcon: IconButton(
-                  tooltip: 'Add',
+                  tooltip: i18n.common.add,
                   icon: const Icon(Icons.add),
                   onPressed: () => _add(controller),
                 ),
@@ -61,16 +65,18 @@ class _NoteList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final i18n = I18n.of(context);
+
     if (controller.isLoading && controller.notes.isEmpty) {
       return const Center(child: CircularProgressIndicator());
     }
 
     if (controller.error != null) {
-      return Center(child: Text('Could not load the notes'));
+      return Center(child: Text(i18n.common.loadFailed));
     }
 
     if (controller.notes.isEmpty) {
-      return const Center(child: Text('No notes yet'));
+      return Center(child: Text(i18n.note.list.empty));
     }
 
     return ListView.builder(
@@ -81,7 +87,7 @@ class _NoteList extends StatelessWidget {
         return ListTile(
           title: Text(note.text),
           trailing: IconButton(
-            tooltip: 'Remove',
+            tooltip: i18n.common.remove,
             icon: const Icon(Icons.delete_outline),
             onPressed: () => controller.remove(note),
           ),

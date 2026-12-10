@@ -1,0 +1,22 @@
+name: i18next_class_generator
+description: The Dart class generator of the i18next resource files (vendored from an internal TRIAL fork, without json_annotation).
+version: 0.0.4
+publish_to: "none"
+
+environment:
+  sdk: ">=3.12.0 <4.0.0"
+  flutter: ">=3.44.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  build: ^4.0.0
+  build_config: ^1.3.0
+  dart_style: ^3.1.0
+  path: ^1.9.0
+  code_builder: ^4.12.0
+  glob: ^2.2.0
+
+
+dev_dependencies:
+  lints: ^6.0.0

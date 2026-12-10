@@ -1,5 +1,10 @@
 targets:
   $default:
+    sources:
+      - lib/**
+      - localizations/**
+      - pubspec.*
+      - $package$
     builders:
       # the generated files beside the source, in a `generated/` folder (out
       # of git): `part 'generated/<file>.mapper.dart';`
@@ -13,3 +18,12 @@ targets:
         options:
           build_extensions:
             'lib/{{path}}/{{file}}.dart': 'lib/{{path}}/generated/{{file}}.g.dart'
+      # localizations/<language>/<namespace>.json -> the class I18n
+      i18next_class_generator|i18next_json_resolver:
+        generate_for:
+          include:
+            - localizations/**/*.json
+      i18next_class_generator|i18next_class_generator:
+        options:
+          glob_pattern: localizations/**/*.json
+          out_file: lib/i18n/generated/localizations.dart

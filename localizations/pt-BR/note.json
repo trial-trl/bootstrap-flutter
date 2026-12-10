@@ -1,0 +1,10 @@
+{
+  "title": "Notas",
+  "list": {
+    "newNote": "Nova nota",
+    "emptyText": "Escreva alguma coisa",
+    "empty": "Nenhuma nota ainda",
+    "count": "{{count}} nota",
+    "count_plural": "{{count}} notas"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "appName": "App",
+  "add": "Adicionar",
+  "remove": "Remover",
+  "cancel": "Cancelar",
+  "save": "Salvar",
+  "retry": "Tentar de novo",
+  "loadFailed": "Não foi possível carregar"
+}

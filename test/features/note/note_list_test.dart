@@ -1,37 +1,36 @@
-import 'package:app/app/app.dart';
-import 'package:app/app/modules/app_module.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_modular/flutter_modular.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../../helpers/app.dart';
+
+Future<void> openNotes(WidgetTester tester) async {
+  await pumpApp(tester);
+  await tester.tap(find.text('Notas'));
+  await tester.pumpAndSettle();
+}
 
 void main() {
   testWidgets('adds and removes a note from the home', (tester) async {
-    await tester.pumpWidget(ModularApp(module: appModule, child: const App()));
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.byIcon(Icons.sticky_note_2_outlined));
-    await tester.pumpAndSettle();
-    expect(find.text('No notes yet'), findsOneWidget);
+    await openNotes(tester);
+    expect(find.text('Nenhuma nota ainda'), findsOneWidget);
 
     await tester.enterText(find.byType(TextField), 'milk');
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pumpAndSettle();
     expect(find.text('milk'), findsOneWidget);
+    expect(find.text('1 nota'), findsOneWidget);
 
-    await tester.tap(find.byIcon(Icons.delete_outline));
+    await tester.tap(find.byTooltip('Remover'));
     await tester.pumpAndSettle();
     expect(find.text('milk'), findsNothing);
   });
 
   testWidgets('tells a blank note apart', (tester) async {
-    await tester.pumpWidget(ModularApp(module: appModule, child: const App()));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byIcon(Icons.sticky_note_2_outlined));
+    await openNotes(tester);
+
+    await tester.tap(find.byTooltip('Adicionar'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Write something'), findsOneWidget);
+    expect(find.text('Escreva alguma coisa'), findsOneWidget);
   });
 }
