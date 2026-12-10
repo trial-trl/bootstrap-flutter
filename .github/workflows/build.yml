@@ -1,0 +1,108 @@
+# The builds of a version, by hand or on a published release: Android (APK),
+# web, Linux (.tar.gz, .deb, AppImage) and Windows (MSIX), as artifacts.
+# Variables of the build: the secret ENV_FILE (the content of a .env), else
+# .env.example. Android signing: the ANDROID_* secrets
+# (scripts/android/signing.sh), else the debug key.
+name: Build
+
+on:
+  workflow_dispatch:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: ${{ matrix.target }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: apk
+            os: ubuntu-latest
+            path: build/app/outputs/flutter-apk/
+          - target: web
+            os: ubuntu-latest
+            path: build/web/
+          - target: linux
+            os: ubuntu-latest
+            path: build/linux-artifacts/
+          - target: windows
+            os: windows-latest
+            path: build/windows/x64/runner/Release/*.msix
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # the tags and the history, for the version (scripts/release/version.sh)
+          fetch-depth: 0
+
+      - name: Read the Flutter version
+        id: fvm
+        run: echo "flutter=$(jq -r .flutter .fvmrc)" >> "$GITHUB_OUTPUT"
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ steps.fvm.outputs.flutter }}
+          channel: stable
+          cache: true
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - run: corepack enable && yarn install --immutable
+        env:
+          YARN_ENABLE_SCRIPTS: "false"
+
+      - name: Install the Linux toolchain
+        if: matrix.target == 'linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev
+
+      - name: Write the env file
+        env:
+          ENV_FILE: ${{ secrets.ENV_FILE }}
+        run: |
+          if [ -n "$ENV_FILE" ]; then
+            printf '%s\n' "$ENV_FILE" > .env.ci
+          else
+            echo "::warning::ENV_FILE is not set: building with .env.example"
+            cp .env.example .env.ci
+          fi
+
+      - name: Sign Android
+        if: matrix.target == 'apk'
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
+            sh scripts/android/signing.sh
+          else
+            echo "::warning::No ANDROID_* secrets: the APK is signed with the debug key"
+          fi
+
+      - name: Generate the code
+        run: sh scripts/build/generate.sh
+
+      - name: Build
+        run: sh scripts/build/app.sh ${{ matrix.target }} ci
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.target }}-${{ github.sha }}
+          path: ${{ matrix.path }}
+          retention-days: 14

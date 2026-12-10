@@ -1,0 +1,36 @@
+# The version of the main branch: semantic-release reads the Conventional
+# Commits since the last tag, creates the tag `vX.Y.Z` and the GitHub
+# Release with the notes. The builds take the version from the tag.
+name: Release
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  issues: read
+  pull-requests: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - run: corepack enable && yarn install --immutable
+        env:
+          YARN_ENABLE_SCRIPTS: "false"
+      - run: yarn release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

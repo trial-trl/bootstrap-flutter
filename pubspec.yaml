@@ -29,6 +29,8 @@ dependencies:
   drift_flutter: ^0.3.1
   # HTTP, also of the client generated from the spec of the API (api/)
   dio: ^5.11.1
+  # error reports, only with SENTRY_DSN (lib/loaders/sentry.dart)
+  sentry_flutter: ^10.8.0
   # readable stacks in the error reports (lib/loaders/error_reporting.dart)
   stack_trace: any
 
@@ -37,6 +39,11 @@ dev_dependencies:
     sdk: flutter
   flutter_lints: ^6.0.0
   mocktail: ^1.0.5
+
+  # the icons of the platforms, from assets/brand/icon.png (`yarn icons`)
+  flutter_launcher_icons: ^0.14.4
+  # the MSIX of Windows (`yarn build windows`)
+  msix: ^3.18.0
 
   build_runner: ^2.15.1
   dart_mappable_builder: ^4.11.0
@@ -48,3 +55,27 @@ flutter:
   uses-material-design: true
   assets:
     - localizations/pt-BR/
+
+# The icons of the platforms, from one image: `yarn icons`
+flutter_launcher_icons:
+  image_path: assets/brand/icon.png
+  android: true
+  ios: true
+  remove_alpha_ios: true
+  web:
+    generate: true
+  windows:
+    generate: true
+  macos:
+    generate: true
+
+# The MSIX of Windows (`yarn build windows`). The identity is the package of
+# the installed app: changing it later installs another app beside this one.
+# The publisher comes with the certificate that signs it.
+msix_config:
+  display_name: App
+  publisher_display_name: TRIAL
+  identity_name: com.trialent.app
+  output_name: app
+  logo_path: assets/brand/icon.png
+  capabilities: internetClient

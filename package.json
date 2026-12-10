@@ -8,6 +8,8 @@
     "env": "sh scripts/dev/env.sh",
     "start": "sh scripts/dev/run.sh",
     "generate": "sh scripts/build/generate.sh",
+    "build": "sh scripts/build/app.sh",
+    "icons": "sh scripts/utils/flutter.sh dart run flutter_launcher_icons",
     "analyze": "sh scripts/utils/flutter.sh analyze",
     "test": "sh scripts/utils/flutter.sh test",
     "format": "sh scripts/utils/flutter.sh dart format lib test packages",
@@ -15,7 +17,7 @@
     "db:migrate": "sh scripts/utils/flutter.sh dart run drift_dev make-migrations",
     "db:web": "sh scripts/build/drift_web.sh",
     "markdownlint": "markdownlint-cli2",
-    "rename": "sh scripts/rename-app.sh",
+    "rename": "node scripts/node/rename.js",
     "version:build": "sh scripts/release/version.sh",
     "release": "semantic-release",
     "release:dry": "semantic-release --dry-run --no-ci"

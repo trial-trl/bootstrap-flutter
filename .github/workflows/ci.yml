@@ -1,0 +1,88 @@
+# Analysis and tests of every pull request and of the main branch, on Linux.
+# The generated code stays out of git, so it is generated here as in
+# `yarn generate`.
+name: CI
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  commits:
+    name: Commit messages
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - run: corepack enable && yarn install --immutable
+        env:
+          YARN_ENABLE_SCRIPTS: "false"
+      - run: >-
+          yarn commitlint
+          --from ${{ github.event.pull_request.base.sha }}
+          --to ${{ github.event.pull_request.head.sha }}
+
+  flutter:
+    name: Analyze and test
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read the Flutter version
+        id: fvm
+        run: echo "flutter=$(jq -r .flutter .fvmrc)" >> "$GITHUB_OUTPUT"
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ steps.fvm.outputs.flutter }}
+          channel: stable
+          cache: true
+
+      # the client of the API (api/spec), only when a spec exists
+      - uses: actions/setup-java@v4
+        if: hashFiles('api/spec/api.*') != ''
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - run: corepack enable && yarn install --immutable
+        env:
+          YARN_ENABLE_SCRIPTS: "false"
+
+      - name: Generate the code
+        run: sh scripts/build/generate.sh
+
+      - name: Check the format
+        run: dart format --output=none --set-exit-if-changed lib test packages
+
+      - name: Analyze
+        run: flutter analyze
+
+      - name: Test
+        run: flutter test --coverage
+
+      - name: Test the packages
+        run: |
+          for package in packages/*/; do
+            if [ -d "$package/test" ]; then
+              (cd "$package" && flutter test)
+            fi
+          done

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=@APP_TITLE@
+Comment=@APP_DESCRIPTION@
+Exec=@APP_SLUG@
+Icon=@APP_ID@
+Categories=Office;
+Terminal=false
+StartupWMClass=@APP_SLUG@

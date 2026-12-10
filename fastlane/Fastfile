@@ -1,126 +1,53 @@
-# This file contains the fastlane.tools configuration
-# You can find the documentation at https://docs.fastlane.tools
-#
-# For a list of all available actions, check out
-#
-#     https://docs.fastlane.tools/actions
-#
-# For a list of all available plugins, check out
-#
-#     https://docs.fastlane.tools/plugins/available-plugins
-#
-
-# Uncomment the line if you want fastlane to automatically update itself
-# update_fastlane
+# The deploy to the stores (https://docs.fastlane.tools). The builds go
+# through scripts/build/app.sh, with the env variant and the version of the
+# tag: `bundle exec fastlane android internal variant:prod`.
 
 default_platform(:android)
 
-# Have an easy way to get the root of the project
 def root_path
-  Dir.pwd.sub(/.*\Kfastlane/, '').sub(/.*\Kandroid/, '').sub(/.*\Kios/, '').sub(/.*\K\/\//, '')
+  File.expand_path('..', __dir__)
 end
 
-# Have an easy way to run flutter tasks on the root of the project
-lane :flutter do |options|
-  command = options[:command]
-  sh("cd #{root_path} && flutter #{command}")
+def build_app(target, options)
+  variant = options[:variant] || 'prod'
+  sh("cd #{root_path} && sh scripts/build/app.sh #{target} #{variant} #{options[:args]}")
 end
 
-# Have an easy way to run tasks on the root of the project
-lane :sh_on_root do |options|
-  command = options[:command]
-  sh("cd #{root_path} && #{command}")
-end
-
-lane :fvm do |options|
-  if options[:bump]
-    flutter_version_manager(
-      arguments: "-" + options[:bump],
-      yml: "./version.yml",
-      pubspec: "./pubspec.yaml"
-    )
-    next # skip doing the rest of this lane
-  end
-  if options[:show]
-    flutter_version_manager(
-      arguments: "-" + options[:show],
-      yml: "./version.yml",
-      pubspec: "./pubspec.yaml"
-    )
-    next # skip doing the rest of this lane
-  end
-end
-
-desc "Runs all the tests"
+desc 'Runs all the tests'
 lane :test do
-  flutter(command: "test --no-pub --coverage --suppress-analytics")
-end
-
-desc "Rename AppName and BundleId"
-lane :rename do |options|
-  flutter(command: "pub run rename --appname " + options[:appname] + " --bundleId " + options[:bundleId])
-end
-
-desc "Generate changelog"
-lane :generate_changelog do
-  changelog_from_git_commits(
-    merge_commit_filtering: "exclude_merges",
-    between: ["origin/master", "HEAD"]
-  )
+  sh("cd #{root_path} && sh scripts/utils/flutter.sh test --coverage")
 end
 
 platform :android do
-
-  desc "Validate Play Store JSON key"
+  desc 'Validates the Play Store JSON key'
   lane :validate_key do
     validate_play_store_json_key
   end
 
-  desc "Build Android debug"
-  lane :dev do
-    fvm(bump: "apply")
-    flutter(command: "build apk --debug --split-per-abi --no-pub --suppress-analytics")
+  desc 'Builds the App Bundle (variant:prod)'
+  lane :build do |options|
+    build_app('appbundle', options)
   end
 
-  desc "Build Android APK release"
-  lane :apk do
-    fvm(bump: "apply")
-    flutter(command: "build apk --release --split-per-abi --obfuscate --split-debug-info --no-pub")
-    # sh "your_script.sh"
-  end
-
-  desc "Build Android App Bundle release"
-  lane :build do
-    fvm(bump: "apply")
-    flutter(command: "build appbundle --release --obfuscate --split-debug-info --no-pub")
-    # sh "your_script.sh"
-  end
-
-  desc "Send pre-release version to Firebase App Distribution trusted testers"
+  desc 'Sends the App Bundle to Firebase App Distribution'
   lane :firebase_distribution do |options|
-    test
-
-    build
-    
-    generate_changelog
-
+    build(options)
     firebase_app_distribution(
       app: CredentialsManager::AppfileConfig.try_fetch_value(:firebase_app_id),
       groups: CredentialsManager::AppfileConfig.try_fetch_value(:firebase_groups),
-      release_notes: options[:release_notes] || lane_context[SharedValues::FL_CHANGELOG] || "New release"
+      android_artifact_type: 'AAB',
+      android_artifact_path: "#{root_path}/build/app/outputs/bundle/release/app-release.aab",
+      release_notes: options[:release_notes] || 'New release'
     )
   end
 
-  desc "Submit a new version to the Google Play"
-  lane :internal do
-    test
-
-    build
-
+  desc 'Sends a new version to the internal track of Google Play'
+  lane :internal do |options|
+    build(options)
     upload_to_play_store(
       track: 'internal',
-      aab: "../android/build/app/outputs/bundle/release/app-release.aab",
-      skip_upload_apk: true, # Upload the aab instead of apk
+      aab: "#{root_path}/build/app/outputs/bundle/release/app-release.aab",
+      skip_upload_apk: true,
       skip_upload_metadata: true,
       skip_upload_changelogs: true,
       skip_upload_images: true,
@@ -128,93 +55,60 @@ platform :android do
     )
   end
 
-  desc "Promote Internal to Alpha"
+  desc 'Promotes Internal to Alpha'
   lane :promote_internal_to_alpha do
     upload_to_play_store(track: 'internal', track_promote_to: 'alpha')
   end
 
-  desc "Promote Alpha to Beta"
+  desc 'Promotes Alpha to Beta'
   lane :promote_alpha_to_beta do
     upload_to_play_store(track: 'alpha', track_promote_to: 'beta')
   end
 
-  desc "Promote Beta to Production"
+  desc 'Promotes Beta to Production'
   lane :promote_beta_to_production do
     upload_to_play_store(track: 'beta', track_promote_to: 'production')
   end
 end
 
 platform :ios do
-  desc "Build Archive"
-  private_lane :archive do |options|
-    method = options[:method]
-
-    profile_name = method == 'ad-hoc' ? "Distribution - Staging (adhoc)" : "Production"
-    update_code_signing_settings(profile_name: profile_name)
-
-    flutter(command: "build ipa --export-options-plist=ios/exportOptions.plist")
-  end
-
-  desc "Authenticate to Apple Store"
   private_lane :authenticate_apple_store do
     app_store_connect_api_key(
       key_id: CredentialsManager::AppfileConfig.try_fetch_value(:app_store_key_id),
       issuer_id: CredentialsManager::AppfileConfig.try_fetch_value(:app_store_issuer_id),
-      key_filepath: path_for_secret(CredentialsManager::AppfileConfig.try_fetch_value(:app_store_key_filepath)),
-      in_house: false,
+      key_filepath: CredentialsManager::AppfileConfig.try_fetch_value(:app_store_key_filepath),
+      in_house: false
     )
   end
 
-  desc "Build iOS"
+  desc 'Builds the IPA (variant:prod)'
   lane :build do |options|
-    sign_enabled = options[:sign_enabled] || false
-    sign_param = sign_enabled ? '' : '--no-codesign'
-
-    config_only = options[:config_only] || false
-    config_param = config_only ? '--config-only' : ''
-
-    flavor = options[:flavor] || false
-    flavor_param = flavor ? '--' + flavor : '--release --obfuscate --split-debug-inf'
-
-    flutter(command: "build ios --no-pub #{flavor_param} #{sign_param} #{config_param}")
+    setup_ci
+    match(type: 'appstore')
+    build_app('ipa', options.merge(args: '--export-options-plist=ios/exportOptions.plist'))
   end
 
-  desc "Upload to Testflight"
-  lane :upload_testflight do
-    setup_ci
-    match(type: "appstore")
-    build(sign_enabled: true, flavor: 'debug')
-    archive(method: "app-store")
+  desc 'Uploads to TestFlight'
+  lane :upload_testflight do |options|
+    build(options)
     authenticate_apple_store
-
     upload_to_testflight(
-      reject_build_waiting_for_review: true,
-      skip_waiting_for_build_processing: false,
-      distribute_external: true,
-      notify_external_testers: true,
-      groups: "Your testers"
+      ipa: Dir["#{root_path}/build/ios/ipa/*.ipa"].first,
+      skip_waiting_for_build_processing: true
     )
   end
 
-  desc "Upload Release to App Store"
-  lane :upload_release do
-    setup_ci
-    match(type: "appstore")
-    build(sign_enabled: true, config_only: true)
-    archive(method: "app-store")
+  desc 'Uploads a release to the App Store, without submitting it'
+  lane :upload_release do |options|
+    build(options)
     authenticate_apple_store
     upload_to_app_store(
+      ipa: Dir["#{root_path}/build/ios/ipa/*.ipa"].first,
       skip_metadata: true,
       skip_screenshots: true,
       submit_for_review: false,
-      force: false,
       automatic_release: false,
-      submission_information: {
-        add_id_info_serves_ads: false,
-        add_id_info_uses_idfa: false,
-        export_compliance_uses_encryption: false,
-      },
-      precheck_include_in_app_purchases: false,
+      precheck_include_in_app_purchases: false
     )
   end
 end

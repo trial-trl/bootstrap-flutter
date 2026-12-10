@@ -17,7 +17,8 @@ name=${tag#v}
 # a prerelease or build suffix (v1.2.0-rc.1) has no place in the four numbers of Windows
 name=${name%%[-+]*}
 name=${name:-0.0.0}
-number=$(git rev-list --count HEAD)
+# 0 out of a git repository (a copy of the folder, a zip)
+number=$(git rev-list --count HEAD 2> /dev/null || echo 0)
 
 case "${1:-flags}" in
     flags) echo "--build-name=$name --build-number=$number" ;;
