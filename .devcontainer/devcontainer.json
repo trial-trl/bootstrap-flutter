@@ -1,0 +1,70 @@
+// https://containers.dev/implementors/json_reference/
+{
+  "name": "App",
+  "build": {
+    "dockerfile": "Dockerfile"
+  },
+
+  "features": {
+    "ghcr.io/devcontainers/features/node:1": {
+      "version": "24"
+    },
+    "ghcr.io/devcontainers/features/docker-outside-of-docker:1": {},
+    "ghcr.io/devcontainers/features/github-cli:1": {},
+    // virtual screen (Xvfb + fluxbox) seen in the browser through noVNC at
+    // http://localhost:6080 (password: vscode), to open the Linux app
+    // without WSLg
+    "ghcr.io/devcontainers/features/desktop-lite:1": {}
+  },
+
+  "containerEnv": {
+    // sessions, login and settings of Claude Code survive a rebuild
+    "CLAUDE_CONFIG_DIR": "/home/vscode/.claude",
+    "COREPACK_ENABLE_DOWNLOAD_PROMPT": "0"
+  },
+
+  // caches and logins in named volumes: they survive a rebuild
+  "mounts": [
+    "source=flutter-fvm-cache,target=/home/vscode/fvm,type=volume",
+    "source=flutter-pub-cache,target=/home/vscode/.pub-cache,type=volume",
+    "source=flutter-gradle-cache,target=/home/vscode/.gradle,type=volume",
+    "source=${devcontainerId}-claude,target=/home/vscode/.claude,type=volume",
+    "source=${devcontainerId}-gh,target=/home/vscode/.config/gh,type=volume"
+  ],
+
+  "hostRequirements": {
+    "cpus": 4,
+    "memory": "8gb"
+  },
+
+  "forwardPorts": [6080],
+  "portsAttributes": {
+    "6080": { "label": "Desktop (noVNC)", "onAutoForward": "notify" }
+  },
+
+  "postCreateCommand": "sh scripts/bootstrap.sh",
+
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "anthropic.claude-code",
+        "Dart-Code.dart-code",
+        "Dart-Code.flutter",
+        "mikestead.dotenv",
+        "editorconfig.editorconfig",
+        "mhutchie.git-graph",
+        "davidanson.vscode-markdownlint",
+        "streetsidesoftware.code-spell-checker",
+        "streetsidesoftware.code-spell-checker-portuguese-brazilian",
+        "ms-ceintl.vscode-language-pack-pt-br",
+        "knisterpeter.vscode-commitizen",
+        "redhat.vscode-yaml"
+      ],
+      "settings": {
+        "dart.flutterSdkPath": ".fvm/flutter_sdk"
+      }
+    }
+  },
+
+  "remoteUser": "vscode"
+}

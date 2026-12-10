@@ -7,8 +7,11 @@ set -e
 
 cd "$(dirname "$0")/.."
 
+# the Flutter of .fvmrc, linked at .fvm/flutter_sdk (the editor reads it)
 if command -v fvm > /dev/null 2>&1; then
-    fvm install --skip-pub-get
+    version=$(node -e "console.log(JSON.parse(require('fs').readFileSync('.fvmrc')).flutter)")
+    fvm install "$version" --skip-pub-get
+    fvm use "$version" --force --skip-pub-get
 fi
 
 corepack enable > /dev/null 2>&1 || true
