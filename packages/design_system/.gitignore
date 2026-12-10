@@ -1,0 +1,8 @@
+.dart_tool/
+build/
+.pub/
+*.log
+
+# The generated tokens are versioned on purpose (see README): the root
+# `*.g.dart` rule would hide them.
+!lib/src/tokens.g.dart

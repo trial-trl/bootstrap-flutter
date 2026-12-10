@@ -17,6 +17,10 @@ dependencies:
   flutter_localizations:
     sdk: flutter
 
+  # tokens, theme, icons and components (packages/design_system)
+  design_system:
+    path: packages/design_system
+
   # routes, dependency injection and page-scoped state
   flutter_modular: ^7.1.1
   # models (`@MappableClass`)

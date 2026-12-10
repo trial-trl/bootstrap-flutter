@@ -1,3 +1,4 @@
+import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_modular/flutter_modular.dart';
 
@@ -16,7 +17,7 @@ class HomeView extends StatelessWidget {
       body: ListView(
         children: [
           ListTile(
-            leading: const Icon(Icons.sticky_note_2_outlined),
+            leading: const DsIcon(Symbols.sticky_note_2_rounded),
             title: Text(i18n.note.title),
             onTap: () => context.pushNamed(NoteRoutes.list),
           ),

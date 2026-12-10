@@ -1,3 +1,4 @@
+import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_modular/flutter_modular.dart';
 
@@ -44,7 +45,7 @@ class _NoteListViewState extends State<NoteListView> {
                 errorText: controller.emptyText ? labels.emptyText : null,
                 suffixIcon: IconButton(
                   tooltip: i18n.common.add,
-                  icon: const Icon(Icons.add),
+                  icon: const DsIcon(Symbols.add_rounded),
                   onPressed: () => _add(controller),
                 ),
               ),
@@ -88,7 +89,7 @@ class _NoteList extends StatelessWidget {
           title: Text(note.text),
           trailing: IconButton(
             tooltip: i18n.common.remove,
-            icon: const Icon(Icons.delete_outline),
+            icon: const DsIcon(Symbols.delete_rounded),
             onPressed: () => controller.remove(note),
           ),
         );

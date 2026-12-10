@@ -1,3 +1,4 @@
+import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_modular/flutter_modular.dart';
 
@@ -11,7 +12,8 @@ class App extends StatelessWidget {
     return MaterialApp.router(
       onGenerateTitle: (context) => I18n.of(context).common.appName,
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(useMaterial3: true),
+      theme: buildDsTheme(DsThemes.trial),
+      darkTheme: buildDsTheme(DsThemes.trialDark),
       locale: supportedLocales.first,
       supportedLocales: supportedLocales,
       localizationsDelegates: localizationsDelegates,

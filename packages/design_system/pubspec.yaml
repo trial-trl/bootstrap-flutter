@@ -1,0 +1,38 @@
+name: design_system
+description: >-
+  Design system of the TRIAL Flutter bootstrap: tokens (colors per theme,
+  spacing, radii, sizes, breakpoints, strokes and typography), the Material 3
+  theme, the DsTokens ThemeExtension and generic components. Generated from
+  tokens/tokens.json.
+version: 1.0.0
+publish_to: "none"
+
+environment:
+  sdk: ^3.12.0
+  flutter: ">=3.44.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  # The one icon set (Material Symbols Rounded). Pinned: the fonts ship in the
+  # package, offline, and a new version can move glyphs.
+  material_symbols_icons: 4.2960.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  # Fonts ship inside the package (works offline): consumers use them as
+  # `fontFamily: 'Lato', package: 'design_system'`, through DsFontFamilies.
+  # OFL.txt sits next to each family.
+  fonts:
+    - family: Lato
+      fonts:
+        - asset: assets/fonts/lato/Lato-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/lato/Lato-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/lato/Lato-Bold.ttf
+          weight: 700
