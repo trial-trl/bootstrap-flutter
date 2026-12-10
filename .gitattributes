@@ -1,0 +1,16 @@
+* text=auto eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# Chain files: in a conflict, keep the target and regenerate
+# (`fvm flutter pub get`, `yarn db:migrate`)
+pubspec.lock merge=binary
+packages/*/pubspec.lock merge=binary
+drift_schemas/**/*.json merge=binary
+
+*.png binary
+*.jpg binary
+*.ico binary
+*.ttf binary
+*.wasm binary

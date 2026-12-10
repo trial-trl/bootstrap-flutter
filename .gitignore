@@ -5,9 +5,12 @@
 *.swp
 .DS_Store
 .atom/
+.build/
 .buildlog/
 .history
 .svn/
+.swiftpm/
+migrate_working_dir/
 
 # IntelliJ related
 *.iml
@@ -24,15 +27,11 @@
 **/doc/api/
 **/ios/Flutter/.last_build_id
 .dart_tool/
-.flutter-plugins
 .flutter-plugins-dependencies
-.packages
 .pub-cache/
 .pub/
 /build/
-
-# Web related
-lib/generated_plugin_registrant.dart
+/coverage/
 
 # Symbolication related
 app.*.symbols
@@ -45,13 +44,26 @@ app.*.map.json
 /android/app/profile
 /android/app/release
 
+# FVM (the version is in .fvmrc)
+.fvm/
+
+# Node (commitlint, lefthook, openapi-generator, semantic-release)
 node_modules/
-coverage/
-doc/openapi
-lib/openapi
-.api-generated/
-.openapi-generator/
+.yarn/*
+!.yarn/releases
+!.yarn/plugins
+
+# Generated code, out of git: `yarn generate`
+**/generated/
+*.g.dart
+*.mapper.dart
+api/generated/
+
+# Environment and secrets: only the examples are versioned
 .env
-.env.default
+.env.*
+!.env.example
+android/key.properties
+android/play-store-credentials.json
+fastlane/.env.default
 report.xml
-play-store-credentials.json
