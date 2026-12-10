@@ -379,7 +379,8 @@ class I18NextClassGenerator implements Builder {
     final finalFile = DartFormatter(
       languageVersion: DartFormatter.latestLanguageVersion,
     ).format('${library.build().accept(emitter)}'); //dart file content
-    File file = File(outFile);
+    // the folder of the output is out of git (`generated/`)
+    File file = File(outFile)..parent.createSync(recursive: true);
     file.writeAsStringSync(finalFile);
   }
 
