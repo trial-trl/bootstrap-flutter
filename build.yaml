@@ -1,0 +1,15 @@
+targets:
+  $default:
+    builders:
+      # the generated files beside the source, in a `generated/` folder (out
+      # of git): `part 'generated/<file>.mapper.dart';`
+      dart_mappable_builder:
+        options:
+          build_extensions:
+            'lib/{{path}}/{{file}}.dart':
+              - 'lib/{{path}}/generated/{{file}}.mapper.dart'
+              - 'lib/{{path}}/generated/{{file}}.init.dart'
+      source_gen|combining_builder:
+        options:
+          build_extensions:
+            'lib/{{path}}/{{file}}.dart': 'lib/{{path}}/generated/{{file}}.g.dart'
