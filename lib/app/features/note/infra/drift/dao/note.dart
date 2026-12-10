@@ -12,8 +12,9 @@ class NoteDao extends DatabaseAccessor<AppDatabase> with _$NoteDaoMixin {
 
   Future<List<NoteRow>> getAll() => select(noteEntity).get();
 
-  Future<NoteRow> insert(String text) =>
-      into(noteEntity).insertReturning(NoteEntityCompanion.insert(content: text));
+  Future<NoteRow> insert(String text) => into(
+    noteEntity,
+  ).insertReturning(NoteEntityCompanion.insert(content: text));
 
   Future<int> deleteById(int id) =>
       (delete(noteEntity)..where((n) => n.id.equals(id))).go();

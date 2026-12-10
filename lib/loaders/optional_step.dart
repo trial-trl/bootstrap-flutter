@@ -3,11 +3,8 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 /// Reports a failed optional startup step.
-typedef StartupFailureReporter = void Function(
-  String step,
-  Object error,
-  StackTrace stack,
-);
+typedef StartupFailureReporter =
+    void Function(String step, Object error, StackTrace stack);
 
 void _debugReport(String step, Object error, StackTrace stack) {
   debugPrint('Startup step "$step" failed, continuing without it: $error');

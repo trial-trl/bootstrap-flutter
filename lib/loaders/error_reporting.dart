@@ -58,11 +58,11 @@ String describeFlutterError(FlutterErrorDetails details) {
 /// The report of an error no one caught, from [source] (the platform
 /// dispatcher or the zone of the app).
 String describeUncaughtError(Object error, StackTrace stack, String source) => [
-      'Uncaught error ($source)',
-      'Exception: $error',
-      'Stack:',
-      _format(stack),
-    ].join('\n');
+  'Uncaught error ($source)',
+  'Exception: $error',
+  'Stack:',
+  _format(stack),
+].join('\n');
 
 String _format(StackTrace stack) => _demangle(stack).toString().trimRight();
 
@@ -90,8 +90,7 @@ void reportUncaughtError(
   StackTrace stack, {
   required String source,
   ErrorLogger log = _debugLog,
-}) =>
-    log(describeUncaughtError(error, stack, source));
+}) => log(describeUncaughtError(error, stack, source));
 
 /// Logs every error of the app with its exception and its stack: the ones
 /// the framework catches and the ones no one catches. The zone of the app

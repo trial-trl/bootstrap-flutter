@@ -40,12 +40,13 @@ Dio createHttpClient({
   Duration timeout = const Duration(seconds: 30),
 }) {
   return Dio(
-    BaseOptions(
-      baseUrl: baseUrl,
-      connectTimeout: timeout,
-      receiveTimeout: timeout,
-    ),
-  )..interceptors.addAll([
+      BaseOptions(
+        baseUrl: baseUrl,
+        connectTimeout: timeout,
+        receiveTimeout: timeout,
+      ),
+    )
+    ..interceptors.addAll([
       if (accessToken != null) BearerTokenInterceptor(accessToken),
     ]);
 }

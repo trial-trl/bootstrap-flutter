@@ -1,7 +1,8 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:i18next/i18next.dart' hide I18NextLocalizationDelegate;
-import 'package:i18next/i18next.dart' as i18next
+import 'package:i18next/i18next.dart'
+    as i18next
     show I18NextLocalizationDelegate;
 
 export 'package:i18next/i18next.dart' hide I18NextLocalizationDelegate;
@@ -18,22 +19,18 @@ const supportedLocales = [Locale('pt', 'BR')];
 abstract final class GlobalI18n {
   static late I18Next pure;
 
-  static String t(
-    String key, {
-    int? count,
-    Map<String, dynamic>? variables,
-  }) =>
+  static String t(String key, {int? count, Map<String, dynamic>? variables}) =>
       pure.t(key, count: count, variables: variables);
 }
 
 class I18NextLocalizationDelegate extends i18next.I18NextLocalizationDelegate {
   I18NextLocalizationDelegate()
-      : super(
-          locales: supportedLocales,
-          dataSource: AssetBundleLocalizationDataSource(
-            bundlePath: 'localizations',
-          ),
-        );
+    : super(
+        locales: supportedLocales,
+        dataSource: AssetBundleLocalizationDataSource(
+          bundlePath: 'localizations',
+        ),
+      );
 
   @override
   Future<I18Next> load(Locale locale) async =>

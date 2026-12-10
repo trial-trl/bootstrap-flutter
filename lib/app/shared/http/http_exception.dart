@@ -2,11 +2,7 @@ import 'package:dio/dio.dart';
 
 /// An answer of the API out of 2xx: its status, its message and its body.
 class HttpException implements Exception {
-  const HttpException({
-    required this.code,
-    required this.message,
-    this.cause,
-  });
+  const HttpException({required this.code, required this.message, this.cause});
 
   final int code;
   final String message;
