@@ -26,6 +26,9 @@ dependencies:
   intl: any
   # readable stacks in the error reports (lib/loaders/error_reporting.dart)
   stack_trace: any
+  drift: ^2.36.0
+  drift_flutter: ^0.3.1
+  path_provider: ^2.1.6
 
 dev_dependencies:
   flutter_test:
@@ -37,6 +40,7 @@ dev_dependencies:
   dart_mappable_builder: ^4.11.0
   i18next_class_generator:
     path: packages/i18next_class_generator
+  drift_dev: ^2.36.0
 
 flutter:
   uses-material-design: true

@@ -14,3 +14,6 @@ drift_schemas/**/*.json merge=binary
 *.ico binary
 *.ttf binary
 *.wasm binary
+
+# Only change with drift or sqlite3, through scripts/build/drift_web.sh
+web/drift_worker.js binary

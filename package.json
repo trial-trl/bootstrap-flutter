@@ -11,6 +11,8 @@
     "analyze": "sh scripts/utils/flutter.sh analyze",
     "test": "sh scripts/utils/flutter.sh test",
     "format": "sh scripts/utils/flutter.sh dart format lib test packages",
+    "db:migrate": "sh scripts/utils/flutter.sh dart run drift_dev make-migrations",
+    "db:web": "sh scripts/build/drift_web.sh",
     "markdownlint": "markdownlint-cli2",
     "rename": "sh scripts/rename-app.sh",
     "version:build": "sh scripts/release/version.sh",

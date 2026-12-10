@@ -18,6 +18,15 @@ targets:
         options:
           build_extensions:
             'lib/{{path}}/{{file}}.dart': 'lib/{{path}}/generated/{{file}}.g.dart'
+      # the local database: `yarn db:migrate` keeps a snapshot per version in
+      # drift_schemas/, the steps in database.steps.dart and the tests
+      drift_dev:
+        options:
+          databases:
+            app: lib/app/database/database.dart
+          schema_dir: drift_schemas/
+          test_dir: test/drift/
+          store_date_time_values_as_text: true
       # localizations/<language>/<namespace>.json -> the class I18n
       i18next_class_generator|i18next_json_resolver:
         generate_for:

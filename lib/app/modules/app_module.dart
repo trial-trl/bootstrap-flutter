@@ -4,11 +4,15 @@ import '../features/note/module.dart';
 import 'core_module.dart';
 import 'home/view.dart';
 
-final appModule = createModule(
-  register: (c) {
-    c
-      ..module(coreModule)
-      ..route('/', child: (context, state) => const HomeView())
-      ..module(noteModule);
-  },
-);
+Module createAppModule({Module? core}) {
+  return createModule(
+    register: (c) {
+      c
+        ..module(core ?? coreModule)
+        ..route('/', child: (context, state) => const HomeView())
+        ..module(noteModule);
+    },
+  );
+}
+
+final appModule = createAppModule();
