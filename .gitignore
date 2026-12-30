@@ -68,6 +68,8 @@ api/generated/
 .env.*
 !.env.example
 android/key.properties
+*.jks
+*.keystore
 android/play-store-credentials.json
 fastlane/.env.default
 report.xml

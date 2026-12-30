@@ -7,7 +7,7 @@ plugins {
 }
 
 // The upload key of the stores, out of git: android/key.properties (see
-// key.properties.example) or scripts/android/signing/prepare-key-properties.sh
+// key.properties.example), written in the CI by scripts/android/signing.sh
 val keystoreProperties = Properties().apply {
     val file = rootProject.file("key.properties")
     if (file.exists()) file.inputStream().use { load(it) }
