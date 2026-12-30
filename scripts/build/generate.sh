@@ -9,7 +9,7 @@ set -e
 
 cd "$(dirname "$0")/../.."
 
-flutter="sh scripts/utils/flutter.sh"
+flutter="sh $PWD/scripts/utils/flutter.sh"
 
 if [ -f api/spec/api.json ] || [ -f api/spec/api.yaml ] || [ -f api/spec/api.yml ]; then
     sh scripts/build/api.sh
